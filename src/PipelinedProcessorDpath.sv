@@ -43,11 +43,11 @@ module PipelinedProcessorDpath (
     .q(pc)
   );
 
-  logic [31:0] btarg, jtarg, jalr_targ, pc_plus4;
+  logic [31:0] jtarg, jalr_targ, pc_plus4;
   assign pc_plus4 = pc + 32'd4;
 
   Mux4_32b pc_mux (
-    .in0(btarg),
+    .in0('x),
     .in1(jtarg),
     .in2(jalr_targ),
     .in3(pc_plus4),
@@ -159,14 +159,6 @@ module PipelinedProcessorDpath (
     .in1(byp_mux1_out),
     .sel(op1_sel_D),
     .out(op1_mux_out)
-  );
-
-  Register btarg_DX (
-    .clk(clk),
-    .rst(rst),
-    .en(reg_en_X),
-    .d(jtarg),
-    .q(btarg)
   );
 
   logic [31:0] op0, op1;

@@ -32,7 +32,6 @@ module PipelinedProcessorCtrl (
 );
 
   // Localparams for pc_sel_F
-  localparam BTARG = 2'd0;
   localparam JTARG = 2'd1;
   localparam JALR = 2'd2;
   localparam PC_PLUS4 = 2'd3;
@@ -333,7 +332,7 @@ module PipelinedProcessorCtrl (
         pc_sel_F = JALR;
         imm_type_D = I_TYPE;
         op0_byp_sel_D = 'x;
-        op1_byp_sel_D = 'x;
+        op1_byp_sel_D = RF_RDATA;
         op0_sel_D = PC;
         op1_sel_D = 'x;
         alu_fn_D = PLUS_4;
@@ -360,13 +359,13 @@ module PipelinedProcessorCtrl (
 
       default : begin
         pc_sel_F = PC_PLUS4;
-        imm_type_D = I_TYPE;
-        op0_byp_sel_D = RF_RDATA;
-        op1_byp_sel_D = RF_RDATA;
-        op0_sel_D = OP0_DATA;
-        op1_sel_D = IMM;
-        alu_fn_D = ADD;
-        wb_sel_D = ALU;
+        imm_type_D = 'x;
+        op0_byp_sel_D = 'x;
+        op1_byp_sel_D = 'x;
+        op0_sel_D = 'x;
+        op1_sel_D = 'x;
+        alu_fn_D = 'x;
+        wb_sel_D = 'x;
         rf_wen_D = 1'b0;
         dmem_val_D  = 1'b0;
         dmem_type_D = 1'bx;

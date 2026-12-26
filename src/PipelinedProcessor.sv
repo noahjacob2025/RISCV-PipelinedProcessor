@@ -8,7 +8,7 @@ module PipelinedProcessor (
   output logic [31:0] dmem_addr,
   output logic [31:0] dmem_wdata,
   input logic [31:0] dmem_rdata
-):
+);
 
   // Control signals
   logic reg_en_F;

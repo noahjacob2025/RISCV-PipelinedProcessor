@@ -11,7 +11,7 @@ module PipelinedProcessorDpath (
 
   // Control Signals
   input logic reg_en_F,
-  input logic [1:0] pc_sel_F,
+  input logic pc_sel_F,
   input logic reg_en_D,
   input logic rf_wen_W,
   input logic [4:0] rf_waddr_W,
@@ -20,6 +20,7 @@ module PipelinedProcessorDpath (
   input logic [1:0] op1_byp_sel_D,
   input logic op0_sel_D,
   input logic op1_sel_D,
+  input logic jump_type_D,
   input logic reg_en_X,
   input logic [3:0] alu_fn_X,
   input logic reg_en_M,
@@ -43,14 +44,12 @@ module PipelinedProcessorDpath (
     .q(pc)
   );
 
-  logic [31:0] jtarg, jalr_targ, pc_plus4;
+  logic [31:0] jump_targ, pc_plus4;
   assign pc_plus4 = pc + 32'd4;
 
-  Mux4_32b pc_mux (
-    .in0('x),
-    .in1(jtarg),
-    .in2(jalr_targ),
-    .in3(pc_plus4),
+  Mux2_32b pc_mux (
+    .in0(jump_targ),
+    .in1(pc_plus4),
     .sel(pc_sel_F),
     .out(pc_next)
   );
@@ -129,21 +128,24 @@ module PipelinedProcessorDpath (
 
   assign eq_D = (byp_mux0_out == byp_mux1_out);
 
-  Adder_32b jal_adder (
-    .in0(imm),
-    .in1(pc_to_D),
-    .sum(jtarg)
-  );
+  logic [31:0] jump_mux_out;
 
-  logic [31:0] jalr_sum;
-
-  Adder_32b jalr_adder (
+  Mux2_32b jump_mux (
     .in0(byp_mux0_out),
-    .in1(imm),
-    .sum(jalr_sum)
+    .in1(pc_to_D),
+    .sel(jump_type_D),
+    .out(jump_mux_out)
   );
 
-  assign jalr_targ = {jalr_sum[31:1], 1'b0};
+  logic [31:0] jump_sum;
+
+  Adder_32b jump_adder (
+    .in0(imm),
+    .in1(jump_mux_out),
+    .sum(jump_sum)
+  );
+
+  assign jump_targ = {jump_sum[31:1], jump_sum[0] & jump_type_D};
 
   logic [31:0] op0_mux_out, op1_mux_out;
 

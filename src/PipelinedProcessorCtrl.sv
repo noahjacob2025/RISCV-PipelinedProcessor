@@ -11,7 +11,7 @@ module PipelinedProcessorCtrl (
 
   // Control Signals
   output logic reg_en_F,
-  output logic [1:0] pc_sel_F,
+  output logic pc_sel_F,
   output logic reg_en_D,
   output logic rf_wen_W,
   output logic [4:0] rf_waddr_W,
@@ -20,6 +20,7 @@ module PipelinedProcessorCtrl (
   output logic [1:0] op1_byp_sel_D,
   output logic op0_sel_D,
   output logic op1_sel_D,
+  output logic jump_type_D,
   output logic reg_en_X,
   output logic [3:0] alu_fn_X,
   output logic reg_en_M,
@@ -32,9 +33,8 @@ module PipelinedProcessorCtrl (
 );
 
   // Localparams for pc_sel_F
-  localparam JTARG = 2'd1;
-  localparam JALR = 2'd2;
-  localparam PC_PLUS4 = 2'd3;
+  localparam JUMP = 1'b0;
+  localparam PC_PLUS4 = 1'b1;
 
   // Localparams for imm_type
   localparam I_TYPE = 2'd0;
@@ -55,6 +55,10 @@ module PipelinedProcessorCtrl (
   // Localparams for op1_sel_D
   localparam IMM = 1'b0;
   localparam OP1_DATA = 1'b1;
+
+  // Localparams for jump_type_D
+  localparam JALR_JUMP = 1'b0;
+  localparam NOT_JALR_JUMP = 1'b1;
 
   // Localparams for alu_fn_X
   localparam ADD = 4'd0;
@@ -95,8 +99,8 @@ module PipelinedProcessorCtrl (
   logic [4:0] rf_waddr_M;
 
   // Combinational logic for bne
-  logic [1:0] bne_pc_sel;
-  assign bne_pc_sel = eq_D ? PC_PLUS4 : JTARG;
+  logic bne_pc_sel;
+  assign bne_pc_sel = eq_D ? PC_PLUS4 : JUMP;
 
   always_comb begin
 
@@ -110,6 +114,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = 'x;
         op0_sel_D = OP0_DATA;
         op1_sel_D = IMM;
+        jump_type_D = 'x;
         alu_fn_D = ADD;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -125,6 +130,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = ADD;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -140,6 +146,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = SUB;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -155,6 +162,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = AND;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -170,6 +178,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = OR;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -185,6 +194,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = XOR;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -200,6 +210,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = SLT;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -215,6 +226,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = SLTU;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -230,6 +242,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = SLL;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -245,6 +258,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = SRL;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -260,6 +274,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = SRA;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -275,6 +290,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = OP1_DATA;
+        jump_type_D = 'x;
         alu_fn_D = MUL;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -290,6 +306,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = 'x;
         op0_sel_D = OP0_DATA;
         op1_sel_D = IMM;
+        jump_type_D = 'x;
         alu_fn_D = ADD;
         wb_sel_D = MEM;
         rf_wen_D = 1'b1;
@@ -305,6 +322,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = 'x;
         op0_sel_D = OP0_DATA;
         op1_sel_D = IMM;
+        jump_type_D = 'x;
         alu_fn_D = ADD;
         wb_sel_D = 'x;
         rf_wen_D = 1'b0;
@@ -314,12 +332,13 @@ module PipelinedProcessorCtrl (
 
       // jal
       32'b???????_?????_?????_???_?????_1101111 : begin
-        pc_sel_F = JTARG;
+        pc_sel_F = JUMP;
         imm_type_D = J_TYPE;
         op0_byp_sel_D = 'x;
         op1_byp_sel_D = 'x;
         op0_sel_D = PC;
         op1_sel_D = 'x;
+        jump_type_D = NOT_JALR_JUMP;
         alu_fn_D = PLUS_4;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -329,12 +348,13 @@ module PipelinedProcessorCtrl (
 
       // jalr
       32'b???????_?????_?????_000_?????_1100111 : begin
-        pc_sel_F = JALR;
+        pc_sel_F = JUMP;
         imm_type_D = I_TYPE;
-        op0_byp_sel_D = 'x;
-        op1_byp_sel_D = RF_RDATA;
+        op0_byp_sel_D = RF_RDATA;
+        op1_byp_sel_D = 'x;
         op0_sel_D = PC;
         op1_sel_D = 'x;
+        jump_type_D = JALR_JUMP;
         alu_fn_D = PLUS_4;
         wb_sel_D = ALU;
         rf_wen_D = 1'b1;
@@ -350,6 +370,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = RF_RDATA;
         op0_sel_D = 'x;
         op1_sel_D = 'x;
+        jump_type_D = NOT_JALR_JUMP;
         alu_fn_D = 'x;
         wb_sel_D = 'x;
         rf_wen_D = 1'b0;
@@ -364,6 +385,7 @@ module PipelinedProcessorCtrl (
         op1_byp_sel_D = 'x;
         op0_sel_D = 'x;
         op1_sel_D = 'x;
+        jump_type_D = 'x;
         alu_fn_D = 'x;
         wb_sel_D = 'x;
         rf_wen_D = 1'b0;

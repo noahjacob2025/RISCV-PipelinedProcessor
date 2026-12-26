@@ -12,7 +12,7 @@ module PipelinedProcessor (
 
   // Control signals
   logic reg_en_F;
-  logic [1:0] pc_sel_F;
+  logic pc_sel_F;
   logic reg_en_D;
   logic rf_wen_W;
   logic [4:0] rf_waddr_W;
@@ -21,6 +21,7 @@ module PipelinedProcessor (
   logic [1:0] op1_byp_sel_D;
   logic op0_sel_D;
   logic op1_sel_D;
+  logic jump_type_D;
   logic reg_en_X;
   logic [3:0] alu_fn_X;
   logic reg_en_M;

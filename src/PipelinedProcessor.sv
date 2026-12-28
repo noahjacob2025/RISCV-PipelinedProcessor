@@ -2,12 +2,16 @@ module PipelinedProcessor (
   input logic clk,
   input logic rst,
 
-  // Memory interface
+  // Instruction memory interface
   output logic [31:0] imem_addr,
   input logic [31:0] imem_rdata,
+
+  // Data memory interface
   output logic [31:0] dmem_addr,
   output logic [31:0] dmem_wdata,
-  input logic [31:0] dmem_rdata
+  input logic [31:0] dmem_rdata,
+  output logic dmem_val,
+  output logic dmem_type
 );
 
   // Control signals

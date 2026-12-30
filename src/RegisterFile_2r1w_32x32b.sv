@@ -10,14 +10,28 @@ module RegisterFile_2r1w_32x32b
   output logic [31:0] rdata1
 );
 
-  logic [31:0] m[0:31];
+  logic [31:0] regfile[0:31];
 
+  // Write port
   always_ff @(posedge clk) begin
     if (wen && (waddr != 5'd0))
-      m[waddr] <= wdata;
+      regfile[waddr] <= wdata;
   end
 
-  assign rdata0 = (raddr0 == 5'd0) ? 32'd0 : m[raddr0];
-  assign rdata1 = (raddr1 == 5'd0) ? 32'd0 : m[raddr1];
+  always_comb begin
+
+    // Read port 0
+    if (raddr0 == 5'd0)
+      rdata0 = 32'd0;
+    else
+      rdata0 = regfile[raddr0];
+
+    // Read port 1
+    if (raddr1 == 5'd0)
+      rdata1 = 32'd0;
+    else
+      rdata1 = regfile[raddr1];
+
+  end
   
 endmodule

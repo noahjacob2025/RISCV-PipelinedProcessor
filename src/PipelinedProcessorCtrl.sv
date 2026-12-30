@@ -9,6 +9,11 @@ module PipelinedProcessorCtrl (
   input logic dmem_wait,
   output logic dmem_type,
 
+  // Trace Interface
+  output logic trace_val,
+  output logic trace_reg_wen,
+  output logic trace_mem_wen,
+
   // Control Signals
   output logic reg_en_F,
   output logic pc_sel_F,
@@ -98,9 +103,20 @@ module PipelinedProcessorCtrl (
   logic rf_wen_M;
   logic [4:0] rf_waddr_M;
 
-  // Combinational logic for bne
+  // W Stage Control Signals
+  logic dmem_val_W;
+  logic dmem_type_W;
+
+  // Valid Signals
+  logic valid_D;
+  logic valid_X;
+  logic valid_M;
+  logic valid_W;
+
+  // Some combinational logic
   logic bne_pc_sel;
   assign bne_pc_sel = eq_D ? PC_PLUS4 : JUMP;
+  assign valid_D = 1'b1;
 
   always_comb begin
 
@@ -402,6 +418,14 @@ module PipelinedProcessorCtrl (
 
   // Decode --> Execute --------------------------------------------------------
 
+  Register #(.WIDTH(1)) valid_DX (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_X),
+    .d(valid_D),
+    .q(valid_X)
+  );
+  
   Register #(.WIDTH(4)) alu_fn_DX (
     .clk(clk),
     .rst(rst),
@@ -452,6 +476,14 @@ module PipelinedProcessorCtrl (
 
   // Execute -> Memory --------------------------------------------------------
 
+  Register #(.WIDTH(1)) valid_XM (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_M),
+    .d(valid_X),
+    .q(valid_M)
+  );
+
   Register #(.WIDTH(1)) wb_sel_XM (
     .clk(clk),
     .rst(rst),
@@ -494,6 +526,14 @@ module PipelinedProcessorCtrl (
 
   // Memory -> Writeback --------------------------------------------------------
 
+  Register #(.WIDTH(1)) valid_MW (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_W),
+    .d(valid_M),
+    .q(valid_W)
+  );
+  
   Register #(.WIDTH(1)) rf_wen_MW (
     .clk(clk),
     .rst(rst),
@@ -510,6 +550,22 @@ module PipelinedProcessorCtrl (
     .q(rf_waddr_W)
   );
 
+  Register #(.WIDTH(1)) dmem_val_MW (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_W),
+    .d(dmem_val),
+    .q(dmem_val_W)
+  );
+
+  Register #(.WIDTH(1)) dmem_type_MW (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_W),
+    .d(dmem_type),
+    .q(dmem_type_W)
+  );
+
   assign imem_val = 1'b1;
 
   // Simplified pipeline advancement (no stalls yet)
@@ -518,5 +574,10 @@ module PipelinedProcessorCtrl (
   assign reg_en_X = 1'b1;
   assign reg_en_M = 1'b1;
   assign reg_en_W = 1'b1;
+
+  // Trace Output
+  assign trace_val = valid_W;
+  assign trace_reg_wen = rf_wen_W && (rf_waddr_W != 5'd0);
+  assign trace_mem_wen = dmem_val_W && dmem_type_W;
 
 endmodule

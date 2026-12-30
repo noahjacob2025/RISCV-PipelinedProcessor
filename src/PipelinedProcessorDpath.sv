@@ -9,6 +9,13 @@ module PipelinedProcessorDpath (
   output logic [31:0] dmem_wdata,
   input logic [31:0] dmem_rdata,
 
+  // Trace Interface
+  output logic [31:0] trace_pc,
+  output logic [4:0] trace_wreg,
+  output logic [31:0] trace_reg_wdata,
+  output logic [31:0] trace_wmem,
+  output logic [31:0] trace_mem_wdata,
+
   // Control Signals
   input logic reg_en_F,
   input logic pc_sel_F,
@@ -191,6 +198,16 @@ module PipelinedProcessorDpath (
     .q(sd_in_X)
   );
 
+  logic [31:0] pc_in_X;
+
+  Register pc_D_to_X (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_X),
+    .d(pc_to_D),
+    .q(pc_in_X)
+  );
+
   // Execute stage --------------------------------------------------------
 
   logic [31:0] alu_out;
@@ -222,9 +239,39 @@ module PipelinedProcessorDpath (
     .q(dmem_wdata)
   );
 
+  logic [31:0] pc_in_M;
+
+  Register pc_X_to_M (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_M),
+    .d(pc_in_X),
+    .q(pc_in_M)
+  );
+
   // Memory read/write stage --------------------------------------------------------
 
   assign dmem_addr = alu_out_M;
+  logic [31:0] dmem_addr_in_W;
+
+  Register dmem_addr_M_to_W (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_W),
+    .d(dmem_addr),
+    .q(dmem_addr_in_W)
+  );
+
+  logic [31:0] dmem_wdata_in_W;
+
+  Register dmem_wdata_M_to_W (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_W),
+    .d(dmem_wdata),
+    .q(dmem_wdata_in_W)
+  );
+
   logic [31:0] wb_out;
 
   Mux2_32b wb_mux (
@@ -246,8 +293,27 @@ module PipelinedProcessorDpath (
     .q(wb_in_W)
   );
 
+  logic [31:0] pc_in_W;
+
+  Register pc_M_to_W (
+    .clk(clk),
+    .rst(rst),
+    .en(reg_en_W),
+    .d(pc_in_M),
+    .q(pc_in_W)
+  );
+
   // Writeback stage --------------------------------------------------------
 
   assign bypass_from_W = wb_in_W;
+
+  // ===============================
+  // Trace output
+  // ===============================
+  assign trace_pc = pc_in_W;
+  assign trace_wreg = rf_waddr_W;
+  assign trace_reg_wdata = wb_in_W;
+  assign trace_wmem = dmem_addr_in_W;
+  assign trace_mem_wdata = dmem_wdata_in_W;
 
 endmodule

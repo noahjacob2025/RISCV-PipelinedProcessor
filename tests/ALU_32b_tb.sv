@@ -1,5 +1,5 @@
 // To run test:
-// % iverilog -g2012 -s ALU_32b_tb -o sim ../ALU_32b.sv ALU_32b_tb.sv && vvp sim +SEED=$RANDOM
+// % iverilog -g2012 -s ALU_32b_tb -o sim ../src/ALU_32b.sv ALU_32b_tb.sv && vvp sim +SEED=$RANDOM
 
 module ALU_32b_tb;
 

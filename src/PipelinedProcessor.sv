@@ -11,7 +11,17 @@ module PipelinedProcessor (
   output logic [31:0] dmem_wdata,
   input logic [31:0] dmem_rdata,
   output logic dmem_val,
-  output logic dmem_type
+  output logic dmem_type,
+
+  // Trace Interface
+  output logic trace_val,
+  output logic [31:0] trace_pc,
+  output logic trace_reg_wen,
+  output logic [4:0] trace_wreg,
+  output logic [31:0] trace_reg_wdata,
+  output logic trace_mem_wen,
+  output logic [31:0] trace_wmem,
+  output logic [31:0] trace_mem_wdata
 );
 
   // Control signals

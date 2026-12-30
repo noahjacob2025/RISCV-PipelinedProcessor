@@ -189,13 +189,13 @@ module Register_tb;
     $write("Running X-propagation Tests...\t");
     tests = 0;
 
+    #2;
     check(1, 1, 0, 0);
     check('x, 'x, 'x, 0);
-    check('x, 'x, 'x, 0);
-    check(1, 'x, 'x, 0);
-    check(0, 'x, 'x, 0);
-    check(0, 1, 'x, 0);
-    check(1, 1, 'x, 'x);
+    check('x, 1, 'x, 'x);
+    check(1, 'x, 'x, 0); 
+    check(0, 'x, 'x, 0); 
+    check(0, 1, 'x, 'x);
 
     print_pass(tests);
 

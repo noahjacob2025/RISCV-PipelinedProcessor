@@ -116,7 +116,6 @@ module PipelinedProcessorCtrl (
   // Some combinational logic
   logic bne_pc_sel;
   assign bne_pc_sel = eq_D ? PC_PLUS4 : JUMP;
-  assign valid_D = 1'b1;
 
   always_comb begin
 
@@ -335,7 +334,7 @@ module PipelinedProcessorCtrl (
         pc_sel_F = PC_PLUS4;
         imm_type_D = S_TYPE;
         op0_byp_sel_D = RF_RDATA;
-        op1_byp_sel_D = 'x;
+        op1_byp_sel_D = RF_RDATA;
         op0_sel_D = OP0_DATA;
         op1_sel_D = IMM;
         jump_type_D = 'x;
@@ -414,6 +413,16 @@ module PipelinedProcessorCtrl (
   end
 
   assign rf_waddr_D = inst[11:7];
+
+  // Fetch --> Decode --------------------------------------------------------
+
+  Register #(.WIDTH(1)) valid_FD (
+  .clk(clk),
+  .rst(rst),
+  .en(reg_en_D),
+  .d(1'b1),
+  .q(valid_D)
+);
 
 
   // Decode --> Execute --------------------------------------------------------
@@ -577,7 +586,7 @@ module PipelinedProcessorCtrl (
 
   // Trace Output
   assign trace_val = valid_W;
-  assign trace_reg_wen = rf_wen_W && (rf_waddr_W != 5'd0);
-  assign trace_mem_wen = dmem_val_W && dmem_type_W;
+  assign trace_reg_wen = valid_W && rf_wen_W && (rf_waddr_W != 5'd0);
+  assign trace_mem_wen = valid_W && dmem_val_W && dmem_type_W;
 
 endmodule

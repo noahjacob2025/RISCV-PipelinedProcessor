@@ -41,10 +41,16 @@ module PipelinedProcessor (
   logic reg_en_M;
   logic wb_sel_M;
   logic reg_en_W;
+  logic imem_val;
+  logic imem_wait;
+  logic dmem_wait;
 
   // Status signals
   logic [31:0] inst;
   logic eq_D;
+
+  assign imem_wait = 1'b0;
+  assign dmem_wait = 1'b0;
 
   PipelinedProcessorDpath datapath (
     .*

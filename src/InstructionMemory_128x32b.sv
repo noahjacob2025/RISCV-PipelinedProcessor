@@ -12,7 +12,7 @@ module InstructionMemory
 
   // Write test program
   initial begin
-    $readmemh("program.hex", mem);
+    $readmemh("../assembler/program.hex", mem);
   end
 
   // Combinational instruction read

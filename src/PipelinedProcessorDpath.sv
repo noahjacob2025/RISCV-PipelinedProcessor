@@ -62,6 +62,7 @@ module PipelinedProcessorDpath (
   );
 
   assign imem_addr = pc;
+  logic [31:0] imem_rdata_to_D;
   assign inst = imem_rdata_to_D;
 
   logic [31:0] pc_to_D;
@@ -73,8 +74,6 @@ module PipelinedProcessorDpath (
     .d(pc),
     .q(pc_to_D)
   );
-
-  logic [31:0] imem_rdata_to_D;
 
   Register ir_FD (
     .clk(clk),
@@ -92,6 +91,8 @@ module PipelinedProcessorDpath (
   assign rs1 = inst[19:15];
   assign rs2 = inst[24:20];
   assign rd = inst[11:7];
+
+  logic [31:0] wb_in_W;
 
   RegisterFile_2r1w_32x32b RegisterFile (
     .clk(clk),
@@ -282,8 +283,6 @@ module PipelinedProcessorDpath (
   );
 
   assign bypass_from_M = wb_out;
-
-  logic [31:0] wb_in_W;
 
   Register result_MW (
     .clk(clk),

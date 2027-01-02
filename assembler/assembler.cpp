@@ -3,6 +3,10 @@
 #include <string>
 #include <vector>
 #include <climits>
+#include <stdexcept>
+#include <fstream>
+#include <iomanip>
+#include <cstdlib>
 
 using namespace std;
 
@@ -56,10 +60,10 @@ int parse_register(string word, bool comma_required) {
 }
 
 int parse_imm(string word, int min_val, int max_val) {
-  if (word[0] != '-' && !is_num(word[0])) {
+  if (word.empty()) {
     return INT_MAX;
   }
-  if (word.empty()) {
+  if (word[0] != '-' && !is_num(word[0])) {
     return INT_MAX;
   }
   if (word[0] == '-' && word.size() == 1) {
@@ -214,166 +218,201 @@ unsigned int encode_s_type(int imm, int rs2, int rs1, int funct3, int opcode) {
   return machine_code;
 }
 
-int main() {
-  string s = "add x3, x2, x0";
-
-  vector<string> str = splitWords(s);
+unsigned int assemble(string instruction, int address) {
+  vector<string> str = splitWords(instruction);
 
   if (str.size() == 4 && str[0] == "add") {
     vector<int> add_arr = r_type(str[1], str[2], str[3]);
 
     if (add_arr[0] == 0) {
-      cout << "Invalid add instruction\n";
+      throw runtime_error("Invalid add instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, add_arr[3], add_arr[2], 0b000, add_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "sub") {
     vector<int> sub_arr = r_type(str[1], str[2], str[3]);
 
     if (sub_arr[0] == 0) {
-      cout << "Invalid sub instruction\n";
+      throw runtime_error("Invalid sub instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0100000, sub_arr[3], sub_arr[2], 0b000, sub_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "and") {
     vector<int> and_arr = r_type(str[1], str[2], str[3]);
 
     if (and_arr[0] == 0) {
-      cout << "Invalid and instruction\n";
+      throw runtime_error("Invalid and instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, and_arr[3], and_arr[2], 0b111, and_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "or") {
     vector<int> or_arr = r_type(str[1], str[2], str[3]);
 
     if (or_arr[0] == 0) {
-      cout << "Invalid or instruction\n";
+      throw runtime_error("Invalid or instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, or_arr[3], or_arr[2], 0b110, or_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "xor") {
     vector<int> xor_arr = r_type(str[1], str[2], str[3]);
 
     if (xor_arr[0] == 0) {
-      cout << "Invalid xor instruction\n";
+      throw runtime_error("Invalid xor instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, xor_arr[3], xor_arr[2], 0b100, xor_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "slt") {
     vector<int> slt_arr = r_type(str[1], str[2], str[3]);
 
     if (slt_arr[0] == 0) {
-      cout << "Invalid slt instruction\n";
+      throw runtime_error("Invalid slt instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, slt_arr[3], slt_arr[2], 0b010, slt_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "sltu") {
     vector<int> sltu_arr = r_type(str[1], str[2], str[3]);
 
     if (sltu_arr[0] == 0) {
-      cout << "Invalid sltu instruction\n";
+      throw runtime_error("Invalid sltu instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, sltu_arr[3], sltu_arr[2], 0b011, sltu_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "sll") {
     vector<int> sll_arr = r_type(str[1], str[2], str[3]);
 
     if (sll_arr[0] == 0) {
-      cout << "Invalid sll instruction\n";
+      throw runtime_error("Invalid sll instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, sll_arr[3], sll_arr[2], 0b001, sll_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "srl") {
     vector<int> srl_arr = r_type(str[1], str[2], str[3]);
 
     if (srl_arr[0] == 0) {
-      cout << "Invalid srl instruction\n";
+      throw runtime_error("Invalid srl instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000000, srl_arr[3], srl_arr[2], 0b101, srl_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "sra") {
     vector<int> sra_arr = r_type(str[1], str[2], str[3]);
 
     if (sra_arr[0] == 0) {
-      cout << "Invalid sra instruction\n";
+      throw runtime_error("Invalid sra instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0100000, sra_arr[3], sra_arr[2], 0b101, sra_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "mul") {
     vector<int> mul_arr = r_type(str[1], str[2], str[3]);
 
     if (mul_arr[0] == 0) {
-      cout << "Invalid mul instruction\n";
+      throw runtime_error("Invalid mul instruction");
     } else {
       unsigned int machine_code = encode_r_type(0b0000001, mul_arr[3], mul_arr[2], 0b000, mul_arr[1], 0b0110011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "addi") {
     vector<int> addi_arr = imm_w_commas(str[1], str[2], str[3], -2048, 2047);
 
     if (addi_arr[0] == 0) {
-      cout << "Invalid addi instruction\n";
+      throw runtime_error("Invalid addi instruction");
     } else {
       unsigned int machine_code = encode_i_type(addi_arr[3], addi_arr[2], 0b000, addi_arr[1], 0b0010011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 3 && str[0] == "jalr") {
     vector<int> jalr_arr = imm_w_parentheses(str[1], str[2], -2048, 2047);
 
     if (jalr_arr[0] == 0) {
-      cout << "Invalid jalr instruction\n";
+      throw runtime_error("Invalid jalr instruction");
     } else {
       unsigned int machine_code = encode_i_type(jalr_arr[2], jalr_arr[3], 0b000, jalr_arr[1], 0b1100111);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 4 && str[0] == "bne") {
-    vector<int> bne_arr = imm_w_commas(str[1], str[2], str[3], -4096, 4094);
+    vector<int> bne_arr = imm_w_commas(str[1], str[2], str[3], 0, INT_MAX - 1);
 
-    if (bne_arr[0] == 0 || bne_arr[3] % 2 == 1) {
-      cout << "Invalid bne instruction\n";
+    int offset = bne_arr[3] - address;
+    if (bne_arr[0] == 0 || offset < -4096 || offset > 4094 || offset % 2 != 0) {
+      throw runtime_error("Invalid bne instruction");
     } else {
-      unsigned int machine_code = encode_b_type(bne_arr[3], bne_arr[2], bne_arr[1], 0b001, 0b1100011);
-      cout << hex << machine_code << endl;
+      unsigned int machine_code = encode_b_type(offset, bne_arr[2], bne_arr[1], 0b001, 0b1100011);
+    return machine_code;
     }
   } else if (str.size() == 3 && str[0] == "jal") {
-    vector<int> jal_arr = imm_w_commas_one_reg(str[1], str[2], -1048576, 1048574);
+    vector<int> jal_arr = imm_w_commas_one_reg(str[1], str[2], 0, INT_MAX - 1);
 
-    if (jal_arr[0] == 0 || jal_arr[2] % 2 == 1) {
-      cout << "Invalid jal instruction\n";
+    int offset = jal_arr[2] - address;
+    if (jal_arr[0] == 0 || offset < -1048576 || offset > 1048574 || offset % 2 != 0) {
+      throw runtime_error("Invalid jal instruction");
     } else {
-      unsigned int machine_code = encode_j_type(jal_arr[2], jal_arr[1], 0b1101111);
-      cout << hex << machine_code << endl;
+      unsigned int machine_code = encode_j_type(offset, jal_arr[1], 0b1101111);
+      return machine_code;
     }
   } else if (str.size() == 3 && str[0] == "lw") {
     vector<int> lw_arr = imm_w_parentheses(str[1], str[2], -2048, 2047);
 
     if (lw_arr[0] == 0) {
-      cout << "Invalid lw instruction\n";
+      throw runtime_error("Invalid lw instruction");
     } else {
       unsigned int machine_code = encode_i_type(lw_arr[2], lw_arr[3], 0b010, lw_arr[1], 0b0000011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
   } else if (str.size() == 3 && str[0] == "sw") {
     vector<int> sw_arr = imm_w_parentheses(str[1], str[2], -2048, 2047);
 
     if (sw_arr[0] == 0) {
-      cout << "Invalid sw instruction\n";
+      throw runtime_error("Invalid sw instruction");
     } else {
       unsigned int machine_code = encode_s_type(sw_arr[2], sw_arr[1], sw_arr[3], 0b010, 0b0100011);
-      cout << hex << machine_code << endl;
+      return machine_code;
     }
-  } else {
-    cout << "Invalid instruction\n";
+  }
+
+  throw runtime_error("Invalid instruction");
+}
+
+void write_program(vector<string> instructions) {
+  ofstream file("program.hex");
+
+  if (!file.is_open()) {
+    throw runtime_error("Could not open program.hex");
+  }
+  for (int i = 0; i < instructions.size(); i++) {
+    unsigned int address = i * 4;
+    unsigned int machine_code = assemble(instructions[i], address);
+    file << hex << setw(8) << setfill('0') << machine_code << endl;
+  }
+  file.close();
+}
+
+int main(int argc, char* argv[]) {
+
+  if (argc != 3) {
+    cerr << "Usage: assembler <address> <instruction>" << endl;
+    return 1;
+  }
+
+  int address = stoi(argv[1]);
+  string instruction = argv[2];
+
+  try {
+    unsigned int machine_code = assemble(instruction, address);
+
+    cout << hex << setw(8) << setfill('0') << machine_code << endl;
+  }
+  catch (const exception& e) {
+    cerr << "Assembly error: " << e.what() << endl;
+    return 1;
   }
 
   return 0;

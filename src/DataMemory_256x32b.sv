@@ -1,10 +1,10 @@
 module DataMemory
 (
-  input  logic        clk,
-  input  logic        dmem_read,
-  input  logic        dmem_write,
-  input  logic [31:0] dmem_addr,
-  input  logic [31:0] dmem_wdata,
+  input logic clk,
+  input logic dmem_read,
+  input logic dmem_write,
+  input logic [31:0] dmem_addr,
+  input logic [31:0] dmem_wdata,
   output logic [31:0] dmem_rdata
 );
 

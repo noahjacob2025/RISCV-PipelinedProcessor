@@ -59,7 +59,7 @@ module PipelinedProcessor_tb;
 
   DataMemory dmem (
     .clk(clk),
-    .dmem_read(dmem_val && !dmem_type),
+    .dmem_read(dmem_val && ~dmem_type),
     .dmem_write(dmem_val && dmem_type),
     .dmem_addr(dmem_addr),
     .dmem_wdata(dmem_wdata),
@@ -123,11 +123,25 @@ module PipelinedProcessor_tb;
 
   endtask
 
-  // Clear instruction memory
-  task clear_imem();
+  task reset();
+
+    rst = 1'b1;
+
+    // Clearing instruction memory
     for (int i = 0; i < 128; i++) begin
       imem.mem[i] = 32'h00000013;
     end
+
+    // Clearing data memory
+    for (int i = 0; i < 256; i++) begin
+      dmem.mem[i] = 32'd0;
+    end
+
+    // Clearing register file
+    for (int i = 0; i < 32; i++) begin
+      dut.datapath.RegisterFile.regfile[i] = 32'd0;
+    end
+
   endtask
 
   // ==================================================
@@ -140,26 +154,27 @@ module PipelinedProcessor_tb;
 
   // Go task
   task go();
-    rst = 1'b1;
 
+    @(posedge clk);
     @(negedge clk);
     rst = 1'b0;
+
   endtask
 
   // ==================================================
   // MAIN TEST SEQUENCE
   // ==================================================
-  initial begin
 
-    rst = 1'b1;
+  // --------------------------------------------------
+  // DIRECTED TESTING
+  // --------------------------------------------------
 
-    // --------------------------------------------------
-    // DIRECTED TESTING
-    // --------------------------------------------------
-    $write("Running Directed Tests...\t");
+  task test_case_1_no_forwarding();
+
+    $write("Running Directed Test Case 1...\t");
     tests = 0;
 
-    clear_imem();
+    reset();
 
     asm(0, "addi x0, x0, 0");
     asm(4, "addi x1, x0, 1");
@@ -200,6 +215,64 @@ module PipelinedProcessor_tb;
 
     print_pass(tests);
 
+  endtask
+
+  task test_case_2_alu_operations();
+
+    $write("Running Directed Test Case 2...\t");
+    tests = 0;
+
+    reset();
+
+    asm(0, "addi x1, x0, 5");
+    asm(4, "addi x2, x0, -10");
+    asm(8, "addi x0, x0, 0");
+    asm(12, "addi x0, x0, 0");
+    asm(16, "addi x0, x0, 0");
+    asm(20, "addi x0, x0, 0");
+    asm(24, "addi x0, x0, 0");
+    asm(28, "add x3, x1, x2");
+    asm(32, "sub x4, x1, x2");
+    asm(36, "and x5, x1, x2");
+    asm(40, "or x6, x1, x2");
+    asm(44, "xor x7, x1, x2");
+    asm(48, "slt x8, x1, x2");
+    asm(52, "sltu x9, x1, x2");
+    asm(56, "sll x10, x1, x2");
+    asm(60, "srl x11, x1, x2");
+    asm(64, "sra x12, x1, x2");
+    asm(68, "mul x13, x1, x2");
+
+    go();
+
+    //    pc  reg_wen  wreg  reg_wdata  mem_wen  wmem  mem_wdata
+    check( 0,       1,    1,         5,       0,   'x,        'x);  // addi x1, x0, 5
+    check( 4,       1,    2,       -10,       0,   'x,        'x);  // addi x2, x0, -10
+    check( 8,       0,    0,         0,       0,   'x,        'x);  // nop
+    check(12,       0,    0,         0,       0,   'x,        'x);  // nop
+    check(16,       0,    0,         0,       0,   'x,        'x);  // nop
+    check(20,       0,    0,         0,       0,   'x,        'x);  // nop
+    check(24,       0,    0,         0,       0,   'x,        'x);  // nop
+    check(28,       1,    3,        -5,       0,   'x,        'x);  // add x3, x1, x2
+    check(32,       1,    4,        15,       0,   'x,        'x);  // sub x4, x1, x2
+    check(36,       1,    5,         4,       0,   'x,        'x);  // and x5, x1, x2
+    check(40,       1,    6,        -9,       0,   'x,        'x);  // or x6, x1, x2
+    check(44,       1,    7,       -13,       0,   'x,        'x);  // xor x7, x1, x2
+    check(48,       1,    8,         0,       0,   'x,        'x);  // slt x8, x1, x2
+    check(52,       1,    9,         1,       0,   'x,        'x);  // sltu x9, x1, x2
+    check(56,       1,   10,  20971520,       0,   'x,        'x);  // sll x10, x1, x2
+    check(60,       1,   11,         0,       0,   'x,        'x);  // srl x11, x1, x2
+    check(64,       1,   12,         0,       0,   'x,        'x);  // sra x12, x1, x2
+    check(68,       1,   13,       -50,       0,   'x,        'x);  // mul x13, x1, x2
+
+    print_pass(tests);
+
+  endtask
+
+  initial begin
+
+    test_case_1_no_forwarding();
+    test_case_2_alu_operations();
 
     // --------------------------------------------------
     // FINAL SUMMARY

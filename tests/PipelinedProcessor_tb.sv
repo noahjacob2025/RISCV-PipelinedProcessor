@@ -1,8 +1,13 @@
 // To run test:
-// % chmod +x run_test.sh
-// % ./run_test.sh
+// % verilator --binary --timing -Wno-fatal --top-module PipelinedProcessor_tb ../src/*.sv PipelinedProcessor_tb.sv ../assembler/assembler.cpp && ./obj_dir/VPipelinedProcessor_tb
 
 module PipelinedProcessor_tb;
+
+  // 
+  import "DPI-C" function int unsigned assemble_dpi(
+    input string instruction,
+    input int address
+  );
 
   // ==================================================
   // INPUTS AND OUTPUTS - To Modify
@@ -61,18 +66,6 @@ module PipelinedProcessor_tb;
     .dmem_rdata(dmem_rdata)
   );
 
-    // ==================================================
-    // ASSEMBLY TASK
-    // ==================================================
-    task asm (
-      input logic [31:0] address,
-      input string instruction
-    );
-
-      // This task does literally nothing. It is just there for code to be formatted in an easy way for generate_program.py to find instructions
-
-    endtask
-
   // ==================================================
   // CHECK TASK - To Edit
   // ==================================================
@@ -110,8 +103,31 @@ module PipelinedProcessor_tb;
 
       $fatal;
     end
+  endtask
 
+  // Assembly task
+  task asm (
+    input logic [31:0] address,
+    input string instruction
+  );
 
+    logic [31:0] machine_code;
+
+    if (address >= 512 || address[1:0] != 2'b00) begin
+      $display("\033[1;31mInvalid instruction address: %h\033[0m", address);
+      $fatal;
+    end
+
+    machine_code = assemble_dpi(instruction, address);
+    imem.mem[address[8:2]] = machine_code;
+
+  endtask
+
+  // Clear instruction memory
+  task clear_imem();
+    for (int i = 0; i < 128; i++) begin
+      imem.mem[i] = 32'h00000013;
+    end
   endtask
 
   // ==================================================
@@ -142,6 +158,8 @@ module PipelinedProcessor_tb;
     // --------------------------------------------------
     $write("Running Directed Tests...\t");
     tests = 0;
+
+    clear_imem();
 
     asm(0, "addi x0, x0, 0");
     asm(4, "addi x1, x0, 1");

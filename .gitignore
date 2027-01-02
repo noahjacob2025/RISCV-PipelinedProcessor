@@ -1,1 +1,5 @@
 .DS_Store
+
+/assembler/assembler
+**/obj_dir/
+/tests/sim

@@ -10,11 +10,6 @@ module InstructionMemory
   logic [6:0] addr_idx;
   assign addr_idx = imem_addr[8:2];
 
-  // Write test program
-  initial begin
-    $readmemh("../assembler/program.hex", mem);
-  end
-
   // Combinational instruction read
   always_comb begin
     if ((imem_addr[31:9] == 0) && (imem_addr[1:0] == 0))

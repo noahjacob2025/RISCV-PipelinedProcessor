@@ -381,20 +381,16 @@ unsigned int assemble(string instruction, int address) {
   throw runtime_error("Invalid instruction");
 }
 
-void write_program(vector<string> instructions) {
-  ofstream file("program.hex");
-
-  if (!file.is_open()) {
-    throw runtime_error("Could not open program.hex");
+extern "C" unsigned int assemble_dpi(const char* instruction, int address) {
+  try {
+    return assemble(string(instruction), address);
+  } catch (const exception& e) {
+    cerr << "Assembly error at address " << address << ": " << e.what() << endl;
+    exit(1);
   }
-  for (int i = 0; i < instructions.size(); i++) {
-    unsigned int address = i * 4;
-    unsigned int machine_code = assemble(instructions[i], address);
-    file << hex << setw(8) << setfill('0') << machine_code << endl;
-  }
-  file.close();
 }
 
+#ifndef VERILATOR
 int main(int argc, char* argv[]) {
 
   if (argc != 3) {
@@ -417,3 +413,4 @@ int main(int argc, char* argv[]) {
 
   return 0;
 }
+#endif
